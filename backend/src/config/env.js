@@ -1,4 +1,4 @@
-const required = ['MONGO_URI', 'JWT_SECRET', 'CLIENT_URL'];
+const required = ['MONGO_URI', 'JWT_SECRET', 'JWT_REFRESH_SECRET', 'CLIENT_URL'];
 
 const validateEnv = () => {
   const missing = required.filter((key) => !process.env[key]);

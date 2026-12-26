@@ -57,6 +57,7 @@ userSchema.index({ skills: 1 });
 userSchema.set('toJSON', {
   transform: (doc, ret) => {
     delete ret.passwordHash;
+    delete ret.refreshToken;
     return ret;
   },
 });

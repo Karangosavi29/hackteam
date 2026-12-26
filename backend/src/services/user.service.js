@@ -50,9 +50,11 @@ const search = async ({ skills, role, q }) => {
 
   // Search by name or college (case-insensitive)
   if (q) {
+    // Escape user input so it is matched literally (avoids regex errors and ReDoS)
+    const pattern = String(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     query.$or = [
-      { name: { $regex: q, $options: 'i' } },
-      { college: { $regex: q, $options: 'i' } },
+      { name: { $regex: pattern, $options: 'i' } },
+      { college: { $regex: pattern, $options: 'i' } },
     ];
   }
 

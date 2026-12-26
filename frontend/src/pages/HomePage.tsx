@@ -1,143 +1,241 @@
+import { useEffect, useState, type PointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { hackathonApi } from '@/api/hackathon.api';
 import { useAuthStore } from '@/store/auth.store';
-import { Button } from '@/components/ui/button';
-import { Sparkles, Trophy, Users, UserCheck, ArrowRight } from 'lucide-react';
+import SkillNetwork from '@/components/home/SkillNetwork';
 
-export default function HomePage() {
-  const { isAuthenticated, user } = useAuthStore();
+const roster = [
+  { role: 'Frontend', skills: 'React, TypeScript' },
+  { role: 'Backend', skills: 'Node.js, MongoDB' },
+  { role: 'Design', skills: 'Figma, prototyping' },
+];
+
+const candidates = [
+  { role: 'Machine learning', skills: 'Python, PyTorch' },
+  { role: 'DevOps', skills: 'Docker, CI/CD' },
+  { role: 'Full stack', skills: 'Next.js, Postgres' },
+];
+
+// Tilts the roster toward the pointer
+const tilt = (e: PointerEvent<HTMLElement>) => {
+  if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = e.currentTarget.getBoundingClientRect();
+  const x = (e.clientX - box.left) / box.width - 0.5;
+  const y = (e.clientY - box.top) / box.height - 0.5;
+  e.currentTarget.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
+};
+
+// The open seat fills and empties until the visitor takes over
+function Roster() {
+  const [pick, setPick] = useState<number | null>(null);
+  const [auto, setAuto] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  useEffect(() => {
+    if (!auto) return;
+    let step = 0;
+    const id = setInterval(() => {
+      step = (step + 1) % (candidates.length * 2);
+      setPick(step % 2 ? (step - 1) / 2 : null);
+    }, 1800);
+    return () => clearInterval(id);
+  }, [auto]);
+
+  const filled = pick === null ? null : candidates[pick];
 
   return (
-    <div className="max-w-5xl mx-auto py-12 space-y-20">
+    <div className="rise [animation-delay:.3s]">
+      <div className="float">
+        <figure
+          onPointerMove={tilt}
+          onPointerLeave={(e) => { e.currentTarget.style.transform = ''; }}
+          className="rounded-3xl border border-white/15 bg-white/5 p-4 shadow-2xl shadow-violet-600/30 transition-transform duration-200 sm:p-6"
+        >
+          <figcaption className="mb-4 flex justify-between text-sm text-white/70">
+            <span>Example team</span>
+            <span>{filled ? 4 : 3} of 4 seats filled</span>
+          </figcaption>
+          <ul className="space-y-2">
+            {roster.map((m, i) => (
+              <li key={m.role} style={{ animationDelay: `${0.6 + i * 0.2}s` }} className="join flex justify-between gap-3 rounded-xl bg-white/10 px-4 py-3">
+                <span className="font-semibold">{m.role}</span>
+                <span className="text-right text-sm text-white/70">{m.skills}</span>
+              </li>
+            ))}
+            <li key={pick ?? 'open'} className={filled
+              ? 'join flex justify-between gap-3 rounded-xl border-2 border-seat bg-seat px-4 py-3 text-foreground'
+              : 'pulse-seat flex justify-between gap-3 rounded-xl border-2 border-dashed border-seat px-4 py-3 text-seat'}>
+              <span className="font-semibold">{filled?.role ?? 'Open seat'}</span>
+              <span className="text-sm">{filled?.skills ?? 'Who joins next?'}</span>
+            </li>
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Try filling the open seat">
+            {candidates.map((c, i) => (
+              <button key={c.role} type="button" aria-pressed={pick === i}
+                onClick={() => { setAuto(false); setPick(i); }}
+                className="rounded-full border border-white/25 px-3 py-1.5 text-sm transition hover:-translate-y-0.5 hover:border-seat hover:text-seat aria-pressed:border-seat aria-pressed:text-seat">
+                Add {c.role}
+              </button>
+            ))}
+          </div>
+        </figure>
+      </div>
+    </div>
+  );
+}
 
-      {/* Hero */}
-      <section className="text-center space-y-6">
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-50 border border-violet-100 text-violet-600 text-sm font-medium">
-          <Sparkles className="h-4 w-4" /> Find your hackathon dream team
-        </div>
-        <h1 className="text-5xl font-bold text-slate-800 leading-tight">
-          Build together.<br />
-          <span className="text-violet-600">Win together.</span>
-        </h1>
-        <p className="text-lg text-slate-500 max-w-xl mx-auto leading-relaxed">
-          HackTeam matches students with complementary skills so you spend less time finding a team and more time building something great.
-        </p>
-        <div className="flex items-center justify-center gap-4">
-          {isAuthenticated ? (
-            <>
-              <Link to="/match">
-                <Button className="bg-violet-600 hover:bg-violet-700 gap-2 h-11 px-6">
-                  <UserCheck className="h-5 w-5" /> Find Teammates
-                </Button>
-              </Link>
-              <Link to="/hackathons">
-                <Button variant="outline" className="gap-2 h-11 px-6">
-                  <Trophy className="h-5 w-5" /> Browse Hackathons
-                </Button>
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link to="/register">
-                <Button className="bg-violet-600 hover:bg-violet-700 gap-2 h-11 px-6">
-                  Get Started <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Link to="/hackathons">
-                <Button variant="outline" className="gap-2 h-11 px-6">
-                  Browse Hackathons
-                </Button>
-              </Link>
-            </>
-          )}
-        </div>
-      </section>
+const primary = 'inline-flex h-12 items-center btn-glow rounded-full px-7 font-semibold text-white transition hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-600/50';
+const secondary = 'inline-flex h-12 items-center rounded-full border border-white/25 px-7 font-semibold transition hover:-translate-y-1 hover:border-cyan-300 hover:text-cyan-300';
 
-      {/* Features */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {[
-          {
-            icon: <Trophy className="h-6 w-6 text-violet-600" />,
-            title: 'Discover Hackathons',
-            desc: 'Find online and offline hackathons filtered by date, mode, and tags. Never miss an opportunity.',
-            link: '/hackathons',
-            label: 'Browse hackathons',
-          },
-          {
-            icon: <Users className="h-6 w-6 text-violet-600" />,
-            title: 'Form Your Team',
-            desc: 'Create a team, define what roles you need, and send or receive join requests instantly.',
-            link: '/teams',
-            label: 'Explore teams',
-          },
-          {
-            icon: <UserCheck className="h-6 w-6 text-violet-600" />,
-            title: 'Smart Matching',
-            desc: 'Our algorithm scores teammates by skill overlap, complementary roles, and college proximity.',
-            link: isAuthenticated ? '/match' : '/register',
-            label: isAuthenticated ? 'See your matches' : 'Get matched',
-          },
-        ].map((f) => (
-          <div key={f.title} className="p-6 rounded-2xl border bg-white shadow-sm hover:shadow-md hover:border-violet-200 transition-all space-y-3">
-            <div className="h-12 w-12 rounded-xl bg-violet-50 flex items-center justify-center">
-              {f.icon}
+function Feature({ title, text, to, action, children }: { title: string; text: string; to: string; action: string; children: ReactNode }) {
+  return (
+    <section className="reveal hairline mx-auto grid max-w-6xl items-center gap-10 px-4 py-24 md:grid-cols-2">
+      <div>
+        <h2 className="text-3xl font-extrabold sm:text-5xl">{title}</h2>
+        <p className="mb-7 mt-4 max-w-md text-lg text-white/70">{text}</p>
+        <Link to={to} className={secondary}>{action}</Link>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function UpcomingHackathons() {
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: ['hackathons', 'home'],
+    queryFn: () => hackathonApi.getAll({ startAfter: new Date().toISOString(), limit: 3 }),
+  });
+  const events = data?.data?.hackathons ?? [];
+  const box = 'spot rounded-2xl border border-white/10 bg-white/5 p-5';
+
+  if (isPending) return <div role="status" className={`${box} h-48 animate-pulse`}><span className="sr-only">Loading hackathons</span></div>;
+  if (isError) return (
+    <div role="alert" className={box}>
+      <p>Hackathons could not be loaded.</p>
+      <button type="button" onClick={() => refetch()} className="mt-2 text-cyan-300 underline">Try again</button>
+    </div>
+  );
+  if (!events.length) return <p className={box}>No upcoming hackathons are listed yet.</p>;
+
+  return (
+    <ul className="space-y-3">
+      {events.map((h) => (
+        <li key={h._id}>
+          <Link to={`/hackathons/${h._id}`} className={`${box} block transition hover:translate-x-2 hover:border-cyan-300`}>
+            <div className="flex justify-between gap-3 text-sm">
+              <span className="capitalize text-cyan-300">{h.mode}</span>
+              <time dateTime={h.startDate} className="text-white/60">{new Date(h.startDate).toLocaleDateString(undefined, { dateStyle: 'medium' })}</time>
             </div>
-            <h3 className="font-semibold text-slate-800 text-lg">{f.title}</h3>
-            <p className="text-sm text-slate-500 leading-relaxed">{f.desc}</p>
-            <Link to={f.link} className="flex items-center gap-1 text-sm text-violet-600 font-medium hover:underline">
-              {f.label} <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        ))}
-      </section>
-
-      {/* Stats */}
-      <section className="grid grid-cols-3 gap-6 text-center py-8 border-y">
-        {[
-          { value: '100%', label: 'Free to use' },
-          { value: 'Skill-based', label: 'Smart matching' },
-          { value: 'Open', label: 'Source & community' },
-        ].map((s) => (
-          <div key={s.label}>
-            <p className="text-2xl font-bold text-violet-600">{s.value}</p>
-            <p className="text-sm text-slate-500 mt-1">{s.label}</p>
-          </div>
-        ))}
-      </section>
-
-      {/* CTA */}
-      {!isAuthenticated && (
-        <section className="text-center space-y-4 py-8 px-8 rounded-2xl bg-violet-50 border border-violet-100">
-          <h2 className="text-2xl font-bold text-slate-800">Ready to find your team?</h2>
-          <p className="text-slate-500">Join hundreds of students already using HackTeam.</p>
-          <Link to="/register">
-            <Button className="bg-violet-600 hover:bg-violet-700 gap-2 h-11 px-8">
-              Create Free Account <ArrowRight className="h-4 w-4" />
-            </Button>
+            <h3 className="mt-2 text-lg font-bold">{h.title}</h3>
+            <p className="mt-1 text-sm text-white/60">{h.tags?.slice(0, 3).join(', ')}</p>
           </Link>
-        </section>
-      )}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
-      {/* Logged in welcome */}
-      {isAuthenticated && (
-        <section className="text-center space-y-4 py-8 px-8 rounded-2xl bg-violet-50 border border-violet-100">
-          <h2 className="text-2xl font-bold text-slate-800">
-            Welcome back, {user?.name?.split(' ')[0]} 👋
-          </h2>
-          <p className="text-slate-500">Your next hackathon win is one team away.</p>
-          <div className="flex justify-center gap-3">
-            <Link to="/match">
-              <Button className="bg-violet-600 hover:bg-violet-700 gap-2">
-                <UserCheck className="h-4 w-4" /> Find Teammates
-              </Button>
-            </Link>
-            <Link to="/profile/edit">
-              <Button variant="outline" className="gap-2">
-                Update Profile
-              </Button>
-            </Link>
+const skills = ['React', 'Python', 'Figma', 'Node.js', 'Docker', 'TypeScript', 'MongoDB', 'PyTorch', 'Flutter', 'Rust'];
+
+const complements = [
+  { you: 'Frontend', them: ['Backend', 'UI/UX', 'DevOps'] },
+  { you: 'Backend', them: ['Frontend', 'UI/UX', 'AI'] },
+  { you: 'AI', them: ['Backend', 'Frontend', 'Data'] },
+];
+
+// Illustrates the idea of complementary roles; deliberately shows no scores
+function MatchDemo() {
+  const [active, setActive] = useState(0);
+  return (
+    <div className="spot rounded-3xl border border-white/10 bg-gradient-to-b from-white/10 to-white/[0.02] p-6">
+      <p className="mb-3 text-sm text-white/60">Example: pick your role</p>
+      <div className="flex gap-2">
+        {complements.map((c, i) => (
+          <button key={c.you} type="button" aria-pressed={active === i} onClick={() => setActive(i)}
+            className="rounded-full border border-white/25 px-4 py-2 text-sm aria-pressed:border-violet-600 aria-pressed:bg-violet-600">
+            {c.you}
+          </button>
+        ))}
+      </div>
+      <ul key={active} aria-live="polite" className="ml-6 mt-4 border-l-2 border-cyan-300/50">
+        {complements[active].them.map((role, i) => (
+          <li key={role} style={{ animationDelay: `${i * 0.12}s` }} className="join flex items-center py-2">
+            <span className="h-0.5 w-10 bg-cyan-300/50" />
+            <span className="rounded-xl bg-white/10 px-4 py-2 font-semibold">{role}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// One listener moves the highlight on whichever .spot card is under the pointer
+const spotlight = (e: PointerEvent<HTMLElement>) => {
+  const card = (e.target as Element).closest<HTMLElement>('.spot');
+  if (!card) return;
+  const box = card.getBoundingClientRect();
+  card.style.setProperty('--x', `${e.clientX - box.left}px`);
+  card.style.setProperty('--y', `${e.clientY - box.top}px`);
+};
+
+export default function HomePage() {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const start = isAuthenticated ? '/match' : '/register';
+
+  return (
+    <div onPointerMove={spotlight} className="mx-[calc(50%-50vw)] -my-6 overflow-hidden bg-[#0b0a1f] text-white">
+      <section className="home-hero mx-auto grid max-w-6xl items-center gap-6 px-4 py-12 lg:min-h-[85vh] lg:grid-cols-2">
+        <div>
+          <h1 className="home-title rise text-5xl font-extrabold leading-[1.02] sm:text-7xl">Find your hackathon dream team.</h1>
+          <p className="rise mt-5 text-2xl font-bold text-cyan-300 [animation-delay:.1s]">Build together. Win together.</p>
+          <p className="rise mt-4 max-w-md text-lg text-white/70 [animation-delay:.2s]">
+            HackTeam matches students with complementary skills so you spend less time finding a team and more time building something great.
+          </p>
+          <div className="rise mt-8 flex flex-wrap gap-3 [animation-delay:.3s]">
+            <Link to={start} className={primary}>{isAuthenticated ? 'Find teammates' : 'Get Started'}</Link>
+            <Link to="/hackathons" className={secondary}>Browse Hackathons</Link>
           </div>
-        </section>
-      )}
+        </div>
+        <div className="relative">
+          <SkillNetwork />
+          <span className="chip left-0 top-6">Looking for a designer</span>
+          <span className="chip bottom-8 right-0 [animation-delay:-3s]">Backend wants to join</span>
+        </div>
+      </section>
+
+      <div aria-hidden="true" className="space-y-3 py-6 text-3xl font-extrabold">
+        {['', 'ticker-back'].map((direction) => (
+          <div key={direction} className={`ticker ${direction} flex w-max ${direction ? 'text-cyan-300/70' : 'text-white/25'}`}>
+            {[...skills, ...skills].map((skill, i) => <span key={i} className="px-6">{skill}</span>)}
+          </div>
+        ))}
+      </div>
+
+      <Feature title="Find your next big opportunity." text="Find online and offline hackathons filtered by date, mode, and tags. Never miss an opportunity." to="/hackathons" action="Browse hackathons">
+        <UpcomingHackathons />
+      </Feature>
+      <Feature title="Great ideas need great teams." text="Create a team, define what roles you need, and send or receive join requests instantly." to="/teams" action="Explore teams">
+        <Roster />
+      </Feature>
+      <Feature title="Meet your perfect collaborators." text="Our algorithm scores teammates by skill overlap, complementary roles, and college proximity." to={start} action="Get matched">
+        <MatchDemo />
+      </Feature>
+
+      <ul className="reveal mx-auto grid max-w-6xl gap-8 border-y border-white/10 px-4 py-12 sm:grid-cols-3">
+        {[['100%', 'Free to use'], ['Skill-based', 'Smart matching'], ['Open', 'Source & community']].map(([big, small]) => (
+          <li key={big}>
+            <p className="text-4xl font-extrabold text-cyan-300">{big}</p>
+            <p className="mt-1 text-white/70">{small}</p>
+          </li>
+        ))}
+      </ul>
+
+      <section className="relative isolate px-4 py-32 text-center">
+        <div aria-hidden="true" className="cta-glow absolute inset-0 -z-10" />
+        <h2 className="reveal text-4xl font-extrabold sm:text-6xl">Ready to find your team?</h2>
+        <p className="mb-8 mt-4 text-lg text-white/70">Join a community of student builders on HackTeam.</p>
+        <Link to={start} className={primary}>{isAuthenticated ? 'See your matches' : 'Create Free Account'}</Link>
+      </section>
     </div>
   );
 }

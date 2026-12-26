@@ -1,3 +1,4 @@
+import AuthShell from '@/components/auth/AuthShell';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -40,7 +41,7 @@ export default function RegisterPage() {
   });
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center py-8">
+    <AuthShell>
       <Card className="w-full max-w-md shadow-lg">
         <CardHeader className="text-center space-y-2">
           <div className="flex justify-center">
@@ -139,6 +140,6 @@ export default function RegisterPage() {
           </Link>
         </CardFooter>
       </Card>
-    </div>
+    </AuthShell>
   );
 }

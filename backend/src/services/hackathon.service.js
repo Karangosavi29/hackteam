@@ -22,9 +22,11 @@ const getAll = async ({ mode, tags, startAfter, startBefore, q, page = 1, limit 
   }
 
   if (q) {
+    // Escape user input so it is matched literally (avoids regex errors and ReDoS)
+    const pattern = String(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     query.$or = [
-      { title: { $regex: q, $options: 'i' } },
-      { description: { $regex: q, $options: 'i' } },
+      { title: { $regex: pattern, $options: 'i' } },
+      { description: { $regex: pattern, $options: 'i' } },
     ];
   }
 

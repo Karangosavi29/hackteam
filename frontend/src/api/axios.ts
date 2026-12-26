@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { useAuthStore } from '@/store/auth.store';
 
-const API_URL = import.meta.env.VITE_API_URL;
+// Empty means same origin (the Vite dev proxy or a reverse proxy)
+export const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
 
 const api = axios.create({
   baseURL: `${API_URL}/api`,
@@ -20,36 +21,42 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Shared by concurrent 401s: the server rotates refresh tokens, so only one call may run
+let refreshing: Promise<string> | null = null;
+
+const refreshAccessToken = async () => {
+  const { refreshToken, setTokens } = useAuthStore.getState();
+  const { data } = await axios.post(`${API_URL}/api/auth/refresh`, { refreshToken }, { withCredentials: true });
+  setTokens(data.accessToken, data.refreshToken);
+  return data.accessToken as string;
+};
+
 // Auto-refresh on 401
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const original = error.config;
+    // A 401 from these means bad credentials, which the form should show
+    const isCredentialCall = /\/auth\/(login|register)/.test(original?.url ?? '');
 
-    if (error.response?.status === 401 && !original._retry) {
-      original._retry = true;
+    if (error.response?.status !== 401 || original._retry || isCredentialCall) {
+      return Promise.reject(error);
+    }
+    original._retry = true;
 
-      const { refreshToken, setTokens, logout } = useAuthStore.getState();
-
-      try {
-        const { data } = await axios.post(
-          `${API_URL}/api/auth/refresh`,
-          { refreshToken },
-          { withCredentials: true }
-        );
-
-        setTokens(data.accessToken, data.refreshToken);
-
-        original.headers.Authorization = `Bearer ${data.accessToken}`;
-
-        return api(original);
-      } catch {
-        logout();
+    try {
+      refreshing ??= refreshAccessToken().finally(() => { refreshing = null; });
+      original.headers.Authorization = `Bearer ${await refreshing}`;
+    } catch (refreshError) {
+      // Sign out only if the server rejected the token, not on a network blip
+      const status = axios.isAxiosError(refreshError) ? refreshError.response?.status : undefined;
+      if (status === 401 || status === 403) {
+        useAuthStore.getState().logout();
         window.location.href = '/login';
       }
+      return Promise.reject(error);
     }
-
-    return Promise.reject(error);
+    return api(original);
   }
 );
 

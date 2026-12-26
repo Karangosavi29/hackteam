@@ -1,23 +1,26 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/store/auth.store';
 import Navbar from '@/components/layout/Navbar';
-import HomePage from '@/pages/HomePage';
-import LoginPage from '@/pages/auth/LoginPage';
-import RegisterPage from '@/pages/auth/RegisterPage';
-import ProfilePage from '@/pages/profile/ProfilePage';
-import EditProfilePage from '@/pages/profile/EditProfilePage';
-import HackathonListPage from '@/pages/hackathons/HackathonListPage';
-import HackathonDetailPage from '@/pages/hackathons/HackathonDetailPage';
-import CreateHackathonPage from '@/pages/hackathons/CreateHackathonPage';
-import TeamListPage from '@/pages/teams/TeamListPage';
-import TeamDetailPage from '@/pages/teams/TeamDetailPage';
-import TeamDashboardPage from '@/pages/teams/TeamDashboardPage';
-import TeamTasksPage from '@/pages/teams/TeamTasksPage';
-import TeamChatPage from '@/pages/teams/TeamChatPage';
-import TeamAnalyticsPage from '@/pages/teams/TeamAnalyticsPage';
-import CreateTeamPage from '@/pages/teams/CreateTeamPage';
-import RequestsPage from '@/pages/requests/RequestsPage';
-import MatchPage from '@/pages/match/MatchPage';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const HomePage = lazy(() => import('@/pages/HomePage'));
+const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'));
+const ProfilePage = lazy(() => import('@/pages/profile/ProfilePage'));
+const EditProfilePage = lazy(() => import('@/pages/profile/EditProfilePage'));
+const HackathonListPage = lazy(() => import('@/pages/hackathons/HackathonListPage'));
+const HackathonDetailPage = lazy(() => import('@/pages/hackathons/HackathonDetailPage'));
+const CreateHackathonPage = lazy(() => import('@/pages/hackathons/CreateHackathonPage'));
+const TeamListPage = lazy(() => import('@/pages/teams/TeamListPage'));
+const TeamDetailPage = lazy(() => import('@/pages/teams/TeamDetailPage'));
+const TeamDashboardPage = lazy(() => import('@/pages/teams/TeamDashboardPage'));
+const TeamTasksPage = lazy(() => import('@/pages/teams/TeamTasksPage'));
+const TeamChatPage = lazy(() => import('@/pages/teams/TeamChatPage'));
+const TeamAnalyticsPage = lazy(() => import('@/pages/teams/TeamAnalyticsPage'));
+const CreateTeamPage = lazy(() => import('@/pages/teams/CreateTeamPage'));
+const RequestsPage = lazy(() => import('@/pages/requests/RequestsPage'));
+const MatchPage = lazy(() => import('@/pages/match/MatchPage'));
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -30,10 +33,15 @@ const GuestRoute = ({ children }: { children: React.ReactNode }) => {
 };
 
 export default function App() {
+  const { pathname } = useLocation();
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <main className="container mx-auto px-4 py-6">
+      <div aria-hidden="true" className="progress fixed inset-x-0 top-0 z-[60] h-0.5 bg-gradient-to-r from-violet-600 to-cyan-300" />
+      <main id="main" className="container mx-auto px-4 py-6">
+        <div key={pathname} className="page-in">
+        <Suspense fallback={<Skeleton className="h-64 w-full" aria-label="Loading page" />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/hackathons" element={<HackathonListPage />} />
@@ -55,6 +63,8 @@ export default function App() {
           <Route path="/match" element={<ProtectedRoute><MatchPage /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
+        </div>
       </main>
     </div>
   );

@@ -14,6 +14,8 @@ validateEnv();
 connectDB();
 
 const app = express();
+// One reverse proxy in production, so rate limits see the real client IP
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
