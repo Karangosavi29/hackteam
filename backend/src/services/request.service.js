@@ -86,15 +86,15 @@ const send = async (senderId, { type, teamId, toUserId, message }) => {
   });
 
   return request.populate([
-    { path: 'from', select: 'name email avatar role skills' },
-    { path: 'to', select: 'name email avatar role' },
+    { path: 'from', select: 'name avatar role skills' },
+    { path: 'to', select: 'name avatar role' },
     { path: 'team', select: 'name hackathon' },
   ]);
 };
 
 const getIncoming = async (userId) => {
   return Request.find({ to: userId })
-    .populate('from', 'name email avatar role skills college')
+    .populate('from', 'name avatar role skills college')
     .populate('team', 'name description requiredRoles')
     .populate('hackathon', 'title startDate mode')
     .sort({ createdAt: -1 });
@@ -102,7 +102,7 @@ const getIncoming = async (userId) => {
 
 const getOutgoing = async (userId) => {
   return Request.find({ from: userId })
-    .populate('to', 'name email avatar role')
+    .populate('to', 'name avatar role')
     .populate('team', 'name description')
     .populate('hackathon', 'title startDate mode')
     .sort({ createdAt: -1 });

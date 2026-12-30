@@ -63,7 +63,7 @@ function Roster() {
               </li>
             ))}
             <li key={pick ?? 'open'} className={filled
-              ? 'join flex justify-between gap-3 rounded-xl border-2 border-seat bg-seat px-4 py-3 text-foreground'
+              ? 'join flex justify-between gap-3 rounded-xl border-2 border-seat bg-seat px-4 py-3 text-[#17132b]'
               : 'pulse-seat flex justify-between gap-3 rounded-xl border-2 border-dashed border-seat px-4 py-3 text-seat'}>
               <span className="font-semibold">{filled?.role ?? 'Open seat'}</span>
               <span className="text-sm">{filled?.skills ?? 'Who joins next?'}</span>
@@ -178,6 +178,42 @@ const spotlight = (e: PointerEvent<HTMLElement>) => {
   card.style.setProperty('--y', `${e.clientY - box.top}px`);
 };
 
+// Made-up examples of what happens on the platform, not real activity
+const tags = [
+  'Looking for a designer', 'Backend wants to join', 'New hackathon this week', 'Team is 3 of 4',
+  'ML teammate needed', 'Invite sent', 'React developer is free', 'Ready to build',
+];
+const spots = ['left-0 top-6', 'bottom-8 right-0', 'right-0 top-14 hidden sm:block', 'bottom-2 left-0 hidden sm:block'];
+const dots = ['bg-cyan-300', 'bg-seat', 'bg-violet-100', 'bg-emerald-400'];
+
+function FloatingTags() {
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => setTick((t) => t + 1), 2200);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none select-none">
+      {spots.map((spot, i) => {
+        // One spot changes per tick, in turn
+        const round = Math.floor((tick + 3 - i) / 4);
+        const message = tags[(i + round * 4) % tags.length];
+        return (
+          <span key={spot} className={`chip ${spot}`} style={{ animationDelay: `${i * -1.5}s` }}>
+            <span key={message} className="join flex items-center gap-2">
+              <span className={`size-2 rounded-full ${dots[i]}`} />
+              {message}
+            </span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function HomePage() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const start = isAuthenticated ? '/match' : '/register';
@@ -198,8 +234,7 @@ export default function HomePage() {
         </div>
         <div className="relative">
           <SkillNetwork />
-          <span className="chip left-0 top-6">Looking for a designer</span>
-          <span className="chip bottom-8 right-0 [animation-delay:-3s]">Backend wants to join</span>
+          <FloatingTags />
         </div>
       </section>
 
@@ -232,6 +267,9 @@ export default function HomePage() {
 
       <section className="relative isolate px-4 py-32 text-center">
         <div aria-hidden="true" className="cta-glow absolute inset-0 -z-10" />
+        <div className="pointer-events-none absolute inset-0 -z-10 flex items-center opacity-30">
+          <SkillNetwork center="" />
+        </div>
         <h2 className="reveal text-4xl font-extrabold sm:text-6xl">Ready to find your team?</h2>
         <p className="mb-8 mt-4 text-lg text-white/70">Join a community of student builders on HackTeam.</p>
         <Link to={start} className={primary}>{isAuthenticated ? 'See your matches' : 'Create Free Account'}</Link>

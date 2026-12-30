@@ -208,3 +208,22 @@
 body { overflow-x: clip; }
 
 body { overflow-x: clip; }
+
+/* Dark theme for every page. Older pages use slate-* and bg-white directly, so those are remapped. */
+html.dark {
+  color-scheme: dark;
+  --background: #0b0a1f; --foreground: #eceaf7;
+  --card: #15132d; --card-foreground: #eceaf7; --popover: #15132d; --popover-foreground: #eceaf7;
+  --primary: #5b35d5; --primary-foreground: #fff;
+  --secondary: #221f42; --secondary-foreground: #eceaf7; --muted: #1b1838; --muted-foreground: #a5a1c0;
+  --accent: #221f42; --accent-foreground: #eceaf7; --border: #2a2650; --input: #3d3868; --ring: #4fd8eb;
+  --color-slate-50: #121029; --color-slate-100: #1b1838; --color-slate-200: #2a2650; --color-slate-300: #3d3868;
+  --color-slate-400: #8b87a8; --color-slate-500: #a5a1c0; --color-slate-600: #bdb9d4;
+  --color-slate-700: #dcd9ec; --color-slate-800: #eceaf7; --color-slate-900: #fff;
+}
+html.dark .bg-white { background-color: var(--card); }
+html.dark .text-violet-600, html.dark .text-violet-700 { color: #a99bf5; }
+html.dark .bg-violet-50, html.dark .bg-violet-100 { background-color: #241d4d; }
+html.dark body { background: radial-gradient(60rem 30rem at 80% 0, rgb(91 53 213 / .18), transparent) var(--background); }
+html.dark main [data-slot="card"] { transition: transform .25s, box-shadow .25s; }
+html.dark main a [data-slot="card"]:hover { transform: translateY(-4px); box-shadow: 0 16px 40px -16px rgb(91 53 213 / .6); }

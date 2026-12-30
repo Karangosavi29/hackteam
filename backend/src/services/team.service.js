@@ -14,8 +14,8 @@ const create = async (userId, data) => {
   await User.findByIdAndUpdate(userId, { $addToSet: { teams: team._id } });
 
   return team.populate([
-    { path: 'leader', select: 'name email avatar role' },
-    { path: 'members', select: 'name email avatar role skills' },
+    { path: 'leader', select: 'name avatar role' },
+    { path: 'members', select: 'name avatar role skills' },
     { path: 'hackathon', select: 'title startDate mode location' },
   ]);
 };
@@ -29,8 +29,8 @@ const getAll = async ({ hackathon, isOpen, page = 1, limit = 10 }) => {
 
   const [teams, total] = await Promise.all([
     Team.find(query)
-      .populate('leader', 'name email avatar role')
-      .populate('members', 'name email avatar role skills')
+      .populate('leader', 'name avatar role')
+      .populate('members', 'name avatar role skills')
       .populate('hackathon', 'title startDate mode location')
       .sort({ createdAt: -1 })
       .skip(skip)
@@ -43,8 +43,8 @@ const getAll = async ({ hackathon, isOpen, page = 1, limit = 10 }) => {
 
 const getById = async (id) => {
   const team = await Team.findById(id)
-    .populate('leader', 'name email avatar role skills')
-    .populate('members', 'name email avatar role skills')
+    .populate('leader', 'name avatar role skills')
+    .populate('members', 'name avatar role skills')
     .populate('hackathon', 'title startDate endDate mode location maxTeamSize');
 
   if (!team) {
@@ -76,8 +76,8 @@ const update = async (teamId, userId, data) => {
   });
 
   const updated = await Team.findByIdAndUpdate(teamId, { $set: updates }, { new: true, runValidators: true })
-    .populate('leader', 'name email avatar role')
-    .populate('members', 'name email avatar role skills')
+    .populate('leader', 'name avatar role')
+    .populate('members', 'name avatar role skills')
     .populate('hackathon', 'title startDate mode location');
 
   return updated;
@@ -189,8 +189,8 @@ const transferLeadership = async (teamId, currentLeaderId, newLeaderId) => {
   await team.save();
 
   return team.populate([
-    { path: 'leader', select: 'name email avatar role' },
-    { path: 'members', select: 'name email avatar role skills' },
+    { path: 'leader', select: 'name avatar role' },
+    { path: 'members', select: 'name avatar role skills' },
     { path: 'hackathon', select: 'title startDate mode location' },
   ]);
 };

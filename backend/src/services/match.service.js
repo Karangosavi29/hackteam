@@ -229,7 +229,7 @@ const suggestTeammates = async (userId, { hackathonId, limit = 10 }) => {
   }
 
   const candidates = await User.find(query)
-    .select('-refreshToken -passwordHash')
+    .select('-refreshToken -passwordHash -email')
     .limit(MIN_CANDIDATE_POOL);
 
   let hackathon = null;
@@ -315,8 +315,8 @@ const getCompatibility = async (userId, otherUserId) => {
   }
 
   const [userA, userB] = await Promise.all([
-    User.findById(userId).select('-refreshToken -passwordHash'),
-    User.findById(otherUserId).select('-refreshToken -passwordHash'),
+    User.findById(userId).select('-refreshToken -passwordHash -email'),
+    User.findById(otherUserId).select('-refreshToken -passwordHash -email'),
   ]);
 
   if (!userA || !userB) {

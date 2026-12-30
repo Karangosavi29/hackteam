@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { MotionConfig, motion } from 'framer-motion';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/store/auth.store';
 import Navbar from '@/components/layout/Navbar';
@@ -37,10 +38,11 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background">
+      <MotionConfig reducedMotion="user">
       <Navbar />
       <div aria-hidden="true" className="progress fixed inset-x-0 top-0 z-[60] h-0.5 bg-gradient-to-r from-violet-600 to-cyan-300" />
       <main id="main" className="container mx-auto px-4 py-6">
-        <div key={pathname} className="page-in">
+        <motion.div key={pathname} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 220, damping: 28 }}>
         <Suspense fallback={<Skeleton className="h-64 w-full" aria-label="Loading page" />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -64,8 +66,9 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>
-        </div>
+        </motion.div>
       </main>
+      </MotionConfig>
     </div>
   );
 }

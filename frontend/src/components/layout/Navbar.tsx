@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/store/auth.store';
 import { Button } from '@/components/ui/button';
@@ -148,12 +149,17 @@ export default function Navbar() {
       key={to}
       to={to}
       className={({ isActive }) =>
-        `flex items-center gap-2 rounded-md px-3 py-2 transition-colors hover:bg-white/10 hover:text-white ${
+        `relative flex items-center gap-2 rounded-md px-3 py-2 transition-colors hover:bg-white/10 hover:text-white ${
           isActive ? 'bg-white/10 text-cyan-300' : ''
         }`
       }
     >
-      <Icon className="h-4 w-4" aria-hidden="true" /> {label}
+      {({ isActive }) => (
+        <>
+          <Icon className="h-4 w-4" aria-hidden="true" /> {label}
+          {isActive && <motion.span layoutId="nav-line" className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded bg-cyan-300" />}
+        </>
+      )}
     </NavLink>
   ));
 

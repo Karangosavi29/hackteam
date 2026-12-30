@@ -2,7 +2,7 @@ const User = require('../models/user.model');
 
 const getById = async (id) => {
   const user = await User.findById(id)
-    .select('-refreshToken')
+    .select('-refreshToken -email')
     .populate('teams', 'name');
   if (!user) {
     const err = new Error('User not found');
@@ -59,7 +59,7 @@ const search = async ({ skills, role, q }) => {
   }
 
   const users = await User.find(query)
-    .select('-refreshToken')
+    .select('-refreshToken -email')
     .limit(20)
     .sort({ createdAt: -1 });
 
